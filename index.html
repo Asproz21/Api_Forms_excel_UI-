@@ -1,201 +1,488 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Relatório da Máquina</title>
-
+<title>God of War — Pesquisa de Satisfação</title>
 <style>
-body {
-    margin: 0;
-    font-family: 'Georgia', serif;
-    background: linear-gradient(180deg, #1a1a1a, #2b1d16);
-    color: #f5e6c8;
-    overflow-x: hidden;
-}
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* HEADER */
-header {
-    background: url('header.jpg') center/cover no-repeat;
-    padding: 80px 20px;
-    text-align: center;
-    border-bottom: 3px solid #c9a66b;
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f4f2;
+    --bg-tertiary: #eeede9;
+    --text-primary: #1a1916;
+    --text-secondary: #6b6860;
+    --text-tertiary: #9e9c96;
+    --border-light: rgba(0,0,0,0.1);
+    --border-mid: rgba(0,0,0,0.18);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --accent: #cc4400;
+    --accent-dark: #aa3300;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1c1b19;
+      --bg-secondary: #252421;
+      --bg-tertiary: #2e2d2a;
+      --text-primary: #f0ede8;
+      --text-secondary: #a8a59e;
+      --text-tertiary: #706e68;
+      --border-light: rgba(255,255,255,0.08);
+      --border-mid: rgba(255,255,255,0.14);
+    }
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container { width: 100%; max-width: 560px; }
+
+  .hero {
     position: relative;
-}
-
-/* ENGRENAGENS */
-.gear {
-    position: absolute;
-    width: 80px;
-    opacity: 0.2;
-    animation: spin 10s linear infinite;
-}
-
-.gear.small {
-    width: 50px;
-    animation-duration: 6s;
-}
-
-.gear.reverse {
-    animation-direction: reverse;
-}
-
-@keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-/* CONTAINER */
-.container {
-    max-width: 900px;
-    margin: auto;
-    padding: 20px;
-}
-
-/* CARD */
-.card {
-    background: #2b1d16;
-    border: 2px solid #c9a66b;
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 25px;
-    box-shadow: 0 0 15px rgba(201,166,107,0.2);
-    animation: fadeIn 1s ease;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px);}
-    to { opacity: 1; transform: translateY(0);}
-}
-
-/* INPUTS */
-input, textarea {
-    width: 100%;
-    padding: 12px;
-    margin-top: 10px;
-    border-radius: 8px;
-    border: none;
-    background: #1a1a1a;
-    color: #fff;
-}
-
-/* IMAGENS */
-.images {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 15px;
-    margin-top: 15px;
-}
-
-.images img {
-    width: 100%;
-    height: 140px;
-    object-fit: cover;
-    border-radius: 12px;
-    border: 2px solid #c9a66b;
-    transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.images img:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 15px #c9a66b;
-}
-
-/* RATING */
-.rating label {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    min-height: 200px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .hero-img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(20,4,0,0.92) 0%, rgba(20,4,0,0.5) 60%, transparent 100%);
+  }
+  .hero-content { position: relative; z-index: 2; padding: 1.5rem; width: 100%; }
+  .hero-badge {
     display: inline-block;
-    margin: 10px;
-    cursor: pointer;
-    transition: transform 0.2s;
-}
+    background: var(--accent); color: #fff;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 99px; margin-bottom: 8px;
+  }
+  .hero h1 { font-size: 24px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .hero-sub { font-size: 14px; color: #ffaa88; }
 
-.rating label:hover {
-    transform: scale(1.2);
-}
+  .step { display: none; animation: fadeIn 0.3s ease; }
+  .step.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
 
-/* BOTÃO */
-button {
-    background: #c9a66b;
-    color: #1a1a1a;
-    padding: 15px;
-    border: none;
-    border-radius: 10px;
-    font-weight: bold;
-    cursor: pointer;
+  .card {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card-accent { border-left: 3px solid var(--accent); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
+
+  .field-title { font-size: 16px; font-weight: 500; color: var(--text-primary); margin-bottom: 10px; line-height: 1.4; }
+  .field-label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+  .req { color: var(--accent); }
+
+  input[type="text"], textarea {
     width: 100%;
-    margin-top: 20px;
-    transition: all 0.3s;
-}
+    padding: 10px 14px;
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-family: var(--font);
+    transition: border-color 0.2s;
+    resize: none;
+  }
+  input[type="text"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(204,68,0,0.12);
+  }
 
-button:hover {
-    background: #e0c48f;
-    transform: scale(1.03);
-}
+  .nps-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; margin-top: 10px; }
+  .nps-btn {
+    aspect-ratio: 1;
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-size: 12px; font-weight: 500;
+    cursor: pointer; font-family: var(--font);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .nps-btn:hover { background: #3d1200; color: #ff8844; border-color: var(--accent); }
+  .nps-btn.sel { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .nps-labels { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--text-tertiary); }
+  .nps-msg { font-size: 13px; color: var(--text-secondary); margin-top: 8px; min-height: 18px; }
+
+  .img-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 4px; }
+  .img-card {
+    border-radius: var(--radius-md); overflow: hidden;
+    border: 2px solid transparent; cursor: pointer;
+    transition: border-color 0.15s; position: relative;
+  }
+  .img-card:hover { border-color: rgba(204,68,0,0.5); }
+  .img-card.sel { border-color: var(--accent); }
+  .img-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+  .img-card-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(20,4,0,0.78); color: #fff;
+    font-size: 11px; font-weight: 500; padding: 5px 6px; text-align: center;
+  }
+  .img-card.sel .img-card-label { background: var(--accent); }
+  .check-icon {
+    position: absolute; top: 5px; right: 5px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: none; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+  }
+  .img-card.sel .check-icon { display: flex; }
+
+  .radio-group { display: flex; flex-direction: column; gap: 8px; }
+  .radio-opt {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px;
+    border: 0.5px solid var(--border-light);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+  }
+  .radio-opt:hover { border-color: var(--accent); }
+  .radio-opt.sel { border-color: var(--accent); background: rgba(204,68,0,0.06); }
+  .radio-circle {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1.5px solid var(--border-mid);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.15s;
+  }
+  .radio-opt.sel .radio-circle { border-color: var(--accent); background: var(--accent); }
+  .radio-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; display: none; }
+  .radio-opt.sel .radio-dot { display: block; }
+  .radio-label { font-size: 14px; color: var(--text-primary); }
+  .radio-emoji { font-size: 16px; flex-shrink: 0; }
+
+  .other-inp { margin-top: 8px; display: none; }
+  .other-inp.vis { display: block; }
+
+  .stars { display: flex; gap: 8px; margin-top: 10px; }
+  .star {
+    font-size: 30px; cursor: pointer; transition: transform 0.1s;
+    color: var(--border-mid); user-select: none;
+  }
+  .star.lit { color: var(--accent); }
+  .star:hover { transform: scale(1.2); }
+
+  .progress-label { font-size: 12px; color: var(--text-tertiary); margin-bottom: 6px; }
+  .progress-wrap { height: 3px; background: var(--border-light); border-radius: 99px; margin-bottom: 1.25rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; }
+
+  .step-dots { display: flex; gap: 6px; margin-bottom: 0.75rem; align-items: center; }
+  .sdot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-mid); transition: all 0.2s; }
+  .sdot.active { background: var(--accent); width: 18px; border-radius: 3px; }
+  .sdot.done { background: #cc6633; }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 1.25rem; }
+  .btn-p {
+    flex: 1; padding: 13px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: var(--radius-md);
+    font-size: 15px; font-weight: 500; cursor: pointer;
+    font-family: var(--font); transition: all 0.15s;
+  }
+  .btn-p:hover { background: var(--accent-dark); transform: translateY(-1px); }
+  .btn-p:active { transform: scale(0.98); }
+  .btn-p:disabled { background: var(--bg-tertiary); color: var(--text-tertiary); cursor: not-allowed; transform: none; }
+  .btn-s {
+    padding: 13px 16px;
+    background: transparent; color: var(--text-secondary);
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius-md);
+    font-size: 15px; cursor: pointer;
+    font-family: var(--font); transition: all 0.15s;
+  }
+  .btn-s:hover { background: var(--bg-secondary); }
+
+  .success-wrap { text-align: center; padding: 1.5rem 1rem; }
+  .success-img { width: 100%; height: 180px; object-fit: cover; border-radius: var(--radius-lg); margin-bottom: 1.25rem; }
+  .success-title { font-size: 22px; font-weight: 500; color: var(--accent); margin-bottom: 8px; }
+  .success-msg { font-size: 15px; color: var(--text-secondary); line-height: 1.6; }
+  .success-name { color: var(--accent); font-weight: 500; }
 </style>
 </head>
-
 <body>
-
-<header>
-    <img src="gear.png" class="gear" style="top:10px; left:10px;">
-    <img src="gear.png" class="gear small reverse" style="bottom:10px; right:20px;">
-
-    <h1>⚙️ Relatório de Desempenho da Máquina</h1>
-    <p>Avalie sua experiência com nosso sistema automotivo steampunk</p>
-</header>
-
 <div class="container">
 
-    <!-- Nome -->
-    <div class="card">
-        <h3>🧑‍🔧 Identificação do Operador</h3>
-        <input type="text" placeholder="Ex: Luan Costa, Engenheiro de Máquinas">
+  <div class="hero">
+    <img class="hero-img"
+      src="https://images.unsplash.com/photo-1558030006-450675393462?w=900&q=80&auto=format&fit=crop"
+      alt="Churrasco na brasa">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-badge">⚔️ Pesquisa de satisfação</span>
+      <h1>God of War — O Açougue dos Deuses</h1>
+      <p class="hero-sub">Sua opinião é a arma mais poderosa que temos</p>
     </div>
+  </div>
 
-    <!-- IMAGENS -->
-    <div class="card">
-        <h3>📸 Visual da Máquina</h3>
-        <p>Componentes do sistema:</p>
+  <p class="progress-label" id="pLabel">Passo 1 de 4</p>
+  <div class="progress-wrap"><div class="progress-fill" id="pBar" style="width:25%"></div></div>
+  <div class="step-dots" id="sDots">
+    <div class="sdot active" id="d0"></div>
+    <div class="sdot" id="d1"></div>
+    <div class="sdot" id="d2"></div>
+    <div class="sdot" id="d3"></div>
+  </div>
 
-        <div class="images">
-            <img src="https://materiaincognita.com.br/o-carro-steampunk-hydra-schmidt-coupe-do-capitao-america/.png">
-            <img src="https://www.creativefabrica.com/pt/product/1926-cadillac-v12-steampunk-car-graphic/.png">
-            <img src="https://pixabay.com/es/illustrations/steampunk-3d-hacer-carro-5768198/.png">
-            <img src="https://www.shutterstock.com/search/steampunk-car.png">
+  <!-- STEP 0: Nome -->
+  <div class="step active" id="s0">
+    <div class="card card-accent">
+      <p class="field-title">Qual é o seu nome, guerreiro?</p>
+      <label class="field-label">Como devemos te chamar?</label>
+      <input type="text" id="nameIn" placeholder="Ex: Kratos, Atreus..." autocomplete="off">
+    </div>
+    <div class="btn-row">
+      <button class="btn-p" onclick="goNext(0)">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: Categoria com imagens -->
+  <div class="step" id="s1">
+    <div class="card card-accent">
+      <p class="field-title">Qual categoria você avaliou hoje? <span class="req">*</span></p>
+      <label class="field-label">Selecione o que você comprou</label>
+      <div class="img-grid">
+        <div class="img-card" onclick="selCat(this,'Carnes nobres')">
+          <img src="https://images.unsplash.com/photo-1544025162-d76594f0176e?w=400&q=70&auto=format&fit=crop" alt="Carnes nobres">
+          <div class="img-card-label">Carnes nobres</div>
+          <div class="check-icon">✓</div>
         </div>
-    </div>
-
-    <!-- AVALIAÇÃO -->
-    <div class="card">
-        <h3>🔧 Nível de desempenho</h3>
-
-        <div class="rating">
-            <label><input type="radio" name="nota"> 💥 0-2</label>
-            <label><input type="radio" name="nota"> ⚠️ 3-4</label>
-            <label><input type="radio" name="nota"> 🔄 5-6</label>
-            <label><input type="radio" name="nota"> ⚙️ 7-8</label>
-            <label><input type="radio" name="nota"> 🚀 9-10</label>
+        <div class="img-card" onclick="selCat(this,'Churrasco')">
+          <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&q=70&auto=format&fit=crop" alt="Churrasco">
+          <div class="img-card-label">Churrasco</div>
+          <div class="check-icon">✓</div>
         </div>
+        <div class="img-card" onclick="selCat(this,'Embutidos')">
+          <img src="https://images.unsplash.com/photo-1588168333986-5078d3ae3976?w=400&q=70&auto=format&fit=crop" alt="Embutidos">
+          <div class="img-card-label">Embutidos</div>
+          <div class="check-icon">✓</div>
+        </div>
+        <div class="img-card" onclick="selCat(this,'Frango')">
+          <img src="https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=400&q=70&auto=format&fit=crop" alt="Frango">
+          <div class="img-card-label">Frango</div>
+          <div class="check-icon">✓</div>
+        </div>
+        <div class="img-card" onclick="selCat(this,'Peixe')">
+          <img src="https://images.unsplash.com/photo-1534482421-64566f976cfa?w=400&q=70&auto=format&fit=crop" alt="Peixe">
+          <div class="img-card-label">Peixe</div>
+          <div class="check-icon">✓</div>
+        </div>
+        <div class="img-card" onclick="selCat(this,'Outro')">
+          <img src="https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=400&q=70&auto=format&fit=crop" alt="Outro">
+          <div class="img-card-label">Outro</div>
+          <div class="check-icon">✓</div>
+        </div>
+      </div>
     </div>
+    <div class="btn-row">
+      <button class="btn-s" onclick="goBack(1)">← Voltar</button>
+      <button class="btn-p" id="b1" onclick="goNext(1)" disabled>Continuar →</button>
+    </div>
+  </div>
 
-    <!-- RECOMENDAÇÃO -->
+  <!-- STEP 2: NPS + Estrelas -->
+  <div class="step" id="s2">
+    <div class="card card-accent">
+      <p class="field-title">De 0 a 10, qual foi sua satisfação geral? <span class="req">*</span></p>
+      <label class="field-label">Toque em um número para avaliar</label>
+      <div class="nps-grid" id="npsGrid"></div>
+      <div class="nps-labels"><span>Péssimo</span><span>Neutro</span><span>Perfeito</span></div>
+      <p class="nps-msg" id="npsMsg"></p>
+    </div>
+    <div class="card card-accent" style="margin-top:0">
+      <p class="field-title">Avalie o atendimento</p>
+      <label class="field-label">Clique nas estrelas</label>
+      <div class="stars" id="stars">
+        <span class="star" data-v="1" onclick="selStar(1)">★</span>
+        <span class="star" data-v="2" onclick="selStar(2)">★</span>
+        <span class="star" data-v="3" onclick="selStar(3)">★</span>
+        <span class="star" data-v="4" onclick="selStar(4)">★</span>
+        <span class="star" data-v="5" onclick="selStar(5)">★</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-s" onclick="goBack(2)">← Voltar</button>
+      <button class="btn-p" id="b2" onclick="goNext(2)" disabled>Continuar →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Indicação + Comentário -->
+  <div class="step" id="s3">
+    <div class="card card-accent">
+      <p class="field-title">Você indicaria o God of War a outras pessoas? <span class="req">*</span></p>
+      <div class="radio-group">
+        <div class="radio-opt" onclick="selRadio(this,'Sim indicaria')">
+          <div class="radio-circle"><div class="radio-dot"></div></div>
+          <span class="radio-emoji">💪</span>
+          <span class="radio-label">Sim, indicaria sem hesitar</span>
+        </div>
+        <div class="radio-opt" onclick="selRadio(this,'Não indicaria')">
+          <div class="radio-circle"><div class="radio-dot"></div></div>
+          <span class="radio-emoji">👎</span>
+          <span class="radio-label">Não indicaria</span>
+        </div>
+        <div class="radio-opt" onclick="selRadio(this,'Tem coisa pra melhorar mas indicaria')">
+          <div class="radio-circle"><div class="radio-dot"></div></div>
+          <span class="radio-emoji">🗡️</span>
+          <span class="radio-label">Tem coisa pra melhorar, mas indicaria</span>
+        </div>
+        <div class="radio-opt" onclick="selRadio(this,'outro')">
+          <div class="radio-circle"><div class="radio-dot"></div></div>
+          <span class="radio-emoji">📜</span>
+          <span class="radio-label">Outro...</span>
+        </div>
+      </div>
+      <div class="other-inp" id="otherWrap">
+        <input type="text" id="otherIn" placeholder="Conta pra gente...">
+      </div>
+    </div>
+    <div class="card card-accent" style="margin-top:0">
+      <p class="field-title">Deixe um comentário (opcional)</p>
+      <textarea id="commentIn" rows="3" placeholder="O que achou dos cortes, do atendimento, da experiência..."></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-s" onclick="goBack(3)">← Voltar</button>
+      <button class="btn-p" id="b3" onclick="submitForm()" disabled>Enviar resposta ⚔️</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="step" id="sOk">
     <div class="card">
-        <h3>📡 Recomendaria?</h3>
-
-        <label><input type="radio" name="rec"> 🚀 Sim, máquina perfeita</label><br>
-        <label><input type="radio" name="rec"> ⚙️ Precisa ajustes</label><br>
-        <label><input type="radio" name="rec"> 🛑 Não recomendaria</label>
+      <div class="success-wrap">
+        <img class="success-img"
+          src="https://images.unsplash.com/photo-1529694157872-4e0c0f3b238b?w=900&q=80&auto=format&fit=crop"
+          alt="Carne grelhada">
+        <p class="success-title">Oferenda recebida, <span class="success-name" id="okName">guerreiro</span>!</p>
+        <p class="success-msg">Os deuses do churrasco agradecem. Sua opinião nos torna mais fortes. Nos vemos no próximo corte de picanha! 🥩⚔️</p>
+      </div>
     </div>
-
-    <!-- FEEDBACK -->
-    <div class="card">
-        <h3>🔍 Ajustes necessários</h3>
-        <textarea rows="4" placeholder="O que podemos melhorar na sua máquina?"></textarea>
-    </div>
-
-    <button>⚙️ Transmitir Relatório</button>
+  </div>
 
 </div>
 
+<script>
+const st = { name:'', cat:'', nps:null, stars:0, radio:'', other:'', comment:'' };
+
+const npsMessages = {
+  0:'Isso dói mais que uma lança de Ares...',
+  1:'Precisamos melhorar muito.',
+  2:'Ainda longe do Olimpo.',
+  3:'Bastante espaço pra crescer.',
+  4:'Tamo no caminho, mas pode melhorar.',
+  5:'Na média — vamos lutar por mais.',
+  6:'Bom, mas ainda não somos deuses.',
+  7:'Bem avaliado, guerreiro!',
+  8:'Quase perfeito — estamos felizes!',
+  9:'Nível de semideus!',
+  10:'NOTA MÁXIMA — dignos do Olimpo! ⚡'
+};
+
+const npsGrid = document.getElementById('npsGrid');
+for (let i = 0; i <= 10; i++) {
+  const b = document.createElement('div');
+  b.className = 'nps-btn';
+  b.textContent = i;
+  b.onclick = () => pickNPS(i, b);
+  npsGrid.appendChild(b);
+}
+
+function pickNPS(v, btn) {
+  st.nps = v;
+  document.querySelectorAll('.nps-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById('npsMsg').textContent = npsMessages[v];
+  document.getElementById('b2').disabled = false;
+}
+
+function selStar(v) {
+  st.stars = v;
+  document.querySelectorAll('.star').forEach(s => {
+    s.classList.toggle('lit', parseInt(s.dataset.v) <= v);
+  });
+}
+
+function selCat(el, v) {
+  document.querySelectorAll('.img-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  st.cat = v;
+  document.getElementById('b1').disabled = false;
+}
+
+function selRadio(el, v) {
+  document.querySelectorAll('.radio-opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  st.radio = v;
+  const ow = document.getElementById('otherWrap');
+  if (v === 'outro') { ow.classList.add('vis'); document.getElementById('otherIn').focus(); }
+  else ow.classList.remove('vis');
+  document.getElementById('b3').disabled = false;
+}
+
+function goNext(from) {
+  if (from === 0) {
+    const n = document.getElementById('nameIn').value.trim();
+    if (!n) { document.getElementById('nameIn').style.borderColor = '#A32D2D'; return; }
+    st.name = n;
+  }
+  setStep(from + 1);
+}
+
+function goBack(from) { setStep(from - 1); }
+
+function setStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  const target = n < 4 ? document.getElementById('s' + n) : document.getElementById('sOk');
+  if (target) target.classList.add('active');
+  const pct = Math.round(((n + 1) / 4) * 100);
+  document.getElementById('pBar').style.width = Math.min(pct, 100) + '%';
+  document.getElementById('pLabel').textContent = n < 4 ? 'Passo ' + (n + 1) + ' de 4' : 'Concluído!';
+  for (let i = 0; i < 4; i++) {
+    const d = document.getElementById('d' + i);
+    if (!d) continue;
+    d.className = 'sdot' + (i < n ? ' done' : '') + (i === n ? ' active' : '');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function submitForm() {
+  if (st.radio === 'outro') st.other = document.getElementById('otherIn').value;
+  st.comment = document.getElementById('commentIn').value;
+  const radioVal = st.radio === 'outro' ? (st.other || 'Outro') : st.radio;
+  const url = `https://docs.google.com/forms/d/e/1FAIpQLSfio821xLwE4CWZ7AfxpM0FwS-e9bXnK8_uLclbLzj1xe2YAQ/formResponse?entry.1159897501=${encodeURIComponent(st.name)}&entry.610919684=${encodeURIComponent(st.nps ?? '')}&entry.527985661=${encodeURIComponent(radioVal)}&submit=Submit`;
+  fetch(url, { method: 'POST', mode: 'no-cors' }).catch(() => {});
+  document.getElementById('okName').textContent = st.name || 'guerreiro';
+  setStep(4);
+}
+
+document.getElementById('nameIn').addEventListener('input', function() { this.style.borderColor = ''; });
+document.getElementById('nameIn').addEventListener('keydown', function(e) { if (e.key === 'Enter') goNext(0); });
+</script>
 </body>
 </html>
